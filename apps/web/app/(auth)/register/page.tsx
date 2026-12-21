@@ -1,32 +1,151 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { AuthShell } from "@/components/auth-shell";
+import { createClient } from "@/lib/supabase/browser";
+
+type RequestedRole = "attendee" | "organizer";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [requestedRole, setRequestedRole] = useState<RequestedRole>("attendee");
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName, requested_role: requestedRole },
+          emailRedirectTo: window.location.origin,
+        },
+      });
+      if (signUpError) throw signUpError;
+
+      if (data.session) {
+        router.replace("/");
+        router.refresh();
+      } else {
+        setMessage(
+          "If this email can be registered, check your inbox for a confirmation link.",
+        );
+      }
+    } catch (authError) {
+      setError(
+        authError instanceof Error
+          ? authError.message
+          : "We couldn't create your account. Please try again.",
+      );
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
   return (
-    <main className="flex min-h-[calc(100vh-3rem)] items-center justify-center bg-[#011a23] px-5 text-[#e6f8fe]">
-      <section className="w-full max-w-md rounded-3xl border border-[#16424f] bg-[#02232d] p-8 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#65f2e7]">
-          Event Flow
-        </p>
-        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight">
-          Create your account
-        </h1>
-        <p className="mt-3 text-sm leading-6 text-[#a3c0ca]">
-          Account registration is not available yet. You can keep exploring
-          upcoming events in the meantime.
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-bold text-[#011a23] transition-transform hover:scale-[1.03]"
-        >
-          Browse events
+    <AuthShell>
+      <h1 className="c-auth-card__title">Create account</h1>
+      <p className="c-auth-card__subtitle">It takes less than a minute.</p>
+
+      <form className="c-auth-form" onSubmit={handleSubmit}>
+        <label className="c-auth-form__label" htmlFor="full-name">
+          Full name
+        </label>
+        <input
+          autoComplete="name"
+          className="c-auth-form__input"
+          id="full-name"
+          onChange={(event) => setFullName(event.target.value)}
+          placeholder="Alex Rivera"
+          required
+          value={fullName}
+        />
+        <label className="c-auth-form__label" htmlFor="email">
+          Email
+        </label>
+        <input
+          autoComplete="email"
+          className="c-auth-form__input"
+          id="email"
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@example.com"
+          required
+          type="email"
+          value={email}
+        />
+        <label className="c-auth-form__label" htmlFor="password">
+          Password
+        </label>
+        <input
+          autoComplete="new-password"
+          className="c-auth-form__input"
+          id="password"
+          minLength={6}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="At least 6 characters"
+          required
+          type="password"
+          value={password}
+        />
+        <fieldset className="c-auth-form__roles">
+          <legend className="c-auth-form__label">I want to</legend>
+          <div className="c-auth-form__role-options">
+            <button
+              aria-pressed={requestedRole === "attendee"}
+              className={`c-auth-form__role${requestedRole === "attendee" ? " c-auth-form__role--selected" : ""}`}
+              onClick={() => setRequestedRole("attendee")}
+              type="button"
+            >
+              Attend events
+            </button>
+            <button
+              aria-pressed={requestedRole === "organizer"}
+              className={`c-auth-form__role${requestedRole === "organizer" ? " c-auth-form__role--selected" : ""}`}
+              onClick={() => setRequestedRole("organizer")}
+              type="button"
+            >
+              Organize events
+            </button>
+          </div>
+          {requestedRole === "organizer" && (
+            <p className="c-auth-form__hint">
+              Organizer access is requested and must be approved by an
+              administrator.
+            </p>
+          )}
+        </fieldset>
+        {error && (
+          <p className="c-auth-form__feedback c-auth-form__feedback--error" role="alert">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p className="c-auth-form__feedback" role="status">
+            {message}
+          </p>
+        )}
+        <button className="c-auth-form__submit" disabled={isBusy} type="submit">
+          {isBusy ? "Creating account..." : "Create account"}
+        </button>
+      </form>
+      <p className="c-auth-form__switch">
+        Already have an account?{" "}
+        <Link href="/login" className="c-auth-form__link">
+          Sign in
         </Link>
-        <p className="mt-6 text-sm text-[#8bb7c4]">
-          Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-[#65d3f2] hover:text-[#65f2e7]">
-            Sign in
-          </Link>
-        </p>
-      </section>
-    </main>
+      </p>
+    </AuthShell>
   );
 }

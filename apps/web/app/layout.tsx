@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.scss";
-import "@heroui/react/styles";
+// import "@heroui/react/styles";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

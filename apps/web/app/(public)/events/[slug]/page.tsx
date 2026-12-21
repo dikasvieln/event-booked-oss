@@ -65,6 +65,8 @@ export default function EventDetailPage({ params }: EventPageProps) {
           <EventContent params={params} />
         </Suspense>
       </main>
+
+      {/* footer */}
       <SiteFooter />
     </div>
   );

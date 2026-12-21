@@ -1,0 +1,44 @@
+@mixin emit {
+  .c-event-detail {
+    --event-detail-background: var(--color-deep-space-blue-950);
+    --event-detail-hero-background: radial-gradient(
+      ellipse at top left,
+      rgb(4 91 112 / 68%),
+      rgb(1 36 47 / 94%) 60%,
+      rgb(1 29 39 / 98%)
+    );
+    --event-detail-content-background: rgb(1 26 35 / 70%);
+    --event-detail-content-card-background: #02232d;
+    --event-detail-content-category-background: rgb(1 26 35 / 75%);
+
+    --event-detail-text: var(--color-foreground);
+
+    background-color: var(--event-detail-background);
+
+    &__hero {
+      background: var(--event-detail-hero-background);
+      text-shadow: 0 0 1px var(--event-detail-text);
+    }
+
+    &__content {
+      background-color: var(--event-detail-content-background);
+    }
+
+    &__content-card {
+      background-color: var(--event-detail-content-card-background);
+    }
+
+    &__content-category {
+      background-color: var(--event-detail-content-category-background);
+    }
+  }
+
+  // @key-frames outline-fade {
+  //   0% {
+  //     stroke-dasharray: 0, 100;
+  //   }
+  //   100% {
+  //     stroke-dasharray: 100, 0;
+  //   }
+  // }
+}

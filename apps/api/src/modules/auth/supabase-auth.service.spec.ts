@@ -45,6 +45,33 @@ describe('SupabaseAuthService', () => {
     );
   });
 
+  it('defaults users without trusted role claims to attendee', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            id: 'attendee-123',
+            email: 'person@example.com',
+            app_metadata: {},
+            user_metadata: { requested_role: 'organizer', role: 'admin' },
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+    const service = new SupabaseAuthService({
+      url: 'https://example.supabase.co',
+      anonKey: 'test-key',
+    });
+
+    await expect(service.getUser('access-token')).resolves.toEqual({
+      id: 'attendee-123',
+      email: 'person@example.com',
+      roles: ['attendee'],
+    });
+  });
+
   it('rejects an invalid access token without returning a user', async () => {
     vi.stubGlobal(
       'fetch',

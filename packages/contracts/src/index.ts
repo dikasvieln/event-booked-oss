@@ -32,6 +32,7 @@ export const CheckoutOrderSchema = z
       selectionKeys.add(key);
     });
   });
+
 export type CheckoutOrder = z.infer<typeof CheckoutOrderSchema>;
 
 export const AuthenticatedUserSchema = z.object({

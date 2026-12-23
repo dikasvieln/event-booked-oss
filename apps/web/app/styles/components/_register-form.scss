@@ -1,0 +1,44 @@
+@mixin emit {
+  .c-auth-form__roles {
+    min-width: 0;
+    margin: 0.7rem 0 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .c-auth-form__roles .c-auth-form__label {
+    margin-top: 0;
+  }
+
+  .c-auth-form__role-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+
+  .c-auth-form__role {
+    min-height: 2rem;
+    border: 1px solid #16424f;
+    border-radius: 0.55rem;
+    background: transparent;
+    color: #d3e6ec;
+    font: inherit;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+  }
+
+  .c-auth-form__role:hover,
+  .c-auth-form__role--selected {
+    border-color: #65d3f2;
+    background: rgb(101 211 242 / 8%);
+    color: #65f2e7;
+  }
+
+  .c-auth-form__hint {
+    margin: 0.45rem 0 0;
+    color: #8bb7c4;
+    font-size: 0.62rem;
+    line-height: 1.5;
+  }
+}

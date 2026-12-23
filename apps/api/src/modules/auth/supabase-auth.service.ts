@@ -35,7 +35,7 @@ function getRoles(appMetadata: unknown): string[] {
     }
   }
 
-  return [...roles];
+  return roles.size > 0 ? [...roles] : ['attendee'];
 }
 
 @Injectable()

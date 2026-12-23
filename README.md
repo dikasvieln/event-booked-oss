@@ -1,10 +1,31 @@
 # Event Flow
 
+[![CI status](https://github.com/dikasvieln/event-booked-oss/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dikasvieln/event-booked-oss/actions/workflows/ci.yml)
+[![CD status](https://img.shields.io/badge/CD-not%20configured-lightgrey)](#under-development)
+[![Development status](https://img.shields.io/badge/status-under%20development-orange)](#under-development)
+[![GitHub repository](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/dikasvieln/event-booked-oss)
+
+<p>
+  <img src="apps/web/public/event-flow-login-preview.jpg" alt="Event Flow sign-in screen preview" width="820">
+</p>
+
 Event Flow is an event discovery and ticketing application built as a
 TypeScript monorepo. The current repository includes a Next.js event browsing
 experience, a NestJS API foundation, and shared contracts and client state.
 The API, database, payments, and authenticated checkout are still under
 development; this is not yet a production ticketing service.
+
+Source code is available in the
+[GitHub repository](https://github.com/dikasvieln/event-booked-oss). The
+repository does not yet include a `LICENSE`, so reuse and redistribution are
+not currently granted.
+
+## Under development
+
+This project is actively under development. The CI badge above reports the
+status of the GitHub Actions checks; there is no automated deployment (CD)
+workflow configured yet. Features listed below as scaffolds or sample data are
+not production-ready.
 
 ## What works today
 
@@ -34,7 +55,7 @@ supabase/               Supabase project files and migrations (planned)
 
 ## Prerequisites
 
-- Node.js 24 or a compatible current LTS release
+- Node.js 22 LTS (matches the CI runtime)
 - pnpm 9.15.0 (the version declared by the root `package.json`)
 - A Supabase project for sign-in and protected API routes
 
@@ -45,6 +66,9 @@ pnpm install
 ```
 
 ## Local development
+
+Run all workspace apps from the repository root. This project uses
+**Turborepo**, not Nx, so `pnpm nx serve` is not configured.
 
 Configure the web app:
 
@@ -65,23 +89,26 @@ Copy-Item apps/api/env.example apps/api/.env
 Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `apps/api/.env`. The API listens
 on port 3001 by default, while the web app uses port 3000.
 
-Run both apps from the repository root:
+Start the web app and API together from the repository root:
 
 ```bash
 pnpm dev
 ```
 
-Or start either app separately:
+Open <http://localhost:3000> for the web app. The API listens at
+<http://localhost:3001>; check its public health endpoint at
+<http://localhost:3001/health>.
+
+You can also run the apps separately from the repository root:
 
 ```bash
 pnpm --filter @eventhub/web dev
 pnpm --filter api start:dev
 ```
 
-The web app is at <http://localhost:3000>; the API is at
-<http://localhost:3001>. `GET /` and `GET /health` are public. Other API routes
-require a Supabase bearer token by default. See [apps/api/README.md](apps/api/README.md)
-for guard and role details.
+Stop each foreground command with `Ctrl+C`. `GET /` and `GET /health` are
+public API routes; other API routes require a Supabase bearer token by default.
+See [apps/api/README.md](apps/api/README.md) for guard and role details.
 
 ## Checks
 
